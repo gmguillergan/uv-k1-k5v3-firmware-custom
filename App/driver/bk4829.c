@@ -1078,14 +1078,32 @@ void BK4819_PlayBonkTone(void) {
 }
 
 void BK4819_PlayStartupTone(void) {
-    // Motorola-style crisp ascending power-on self-test chirp, 0 ms gap
-    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1200));
+    // Full startup chime measured from reference audio:
+    // Part 1: G5 (784) -> E5 (659) -> C6 (1047), 0 ms gaps
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(784));
     BK4819_ExitTxMute();
-    SYSTEM_DelayMs(45);
+    SYSTEM_DelayMs(200);
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(659));
+    SYSTEM_DelayMs(200);
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1047));
+    SYSTEM_DelayMs(190);
+    BK4819_EnterTxMute();
 
-    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1650));
-    SYSTEM_DelayMs(95);
+    SYSTEM_DelayMs(80);
 
+    // Part 2: Double C6 chirp + ascending C6 -> E6 -> G6 flourish
+    BK4819_PlayToneRaw(1047, 110);
+    SYSTEM_DelayMs(40);
+    BK4819_PlayToneRaw(1047, 90);
+    SYSTEM_DelayMs(40);
+
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1047));
+    BK4819_ExitTxMute();
+    SYSTEM_DelayMs(70);
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1319));
+    SYSTEM_DelayMs(65);
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1568));
+    SYSTEM_DelayMs(110);
     BK4819_EnterTxMute();
 }
 
