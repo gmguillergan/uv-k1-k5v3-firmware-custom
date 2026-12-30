@@ -1454,6 +1454,78 @@ static void UI_PrintActionPickerLabel(uint8_t index, uint8_t line, bool big)
 }
 #endif
 
+#ifdef ENABLE_FEAT_F4HWN_LOGO_SAV
+static void UI_DisplayMainTrbo(unsigned int activeTxVFO)
+{
+    char str[24];
+    const VFO_Info_t *vfo = &gEeprom.VfoInfo[activeTxVFO];
+    const uint16_t chan = gEeprom.ScreenChannel[activeTxVFO];
+
+    if (gCurrentFunction == FUNCTION_TRANSMIT) {
+        // Bold inverted TX header bar
+        memset(gFrameBuffer[0], 0xFF, LCD_WIDTH);
+        UI_PrintStringSmallNormalInverse("TX ACTIVE", 0, LCD_WIDTH, 0);
+
+        if (vfo->Name[0] != '\0' && vfo->Name[0] != (char)0xFF) {
+            memcpy(str, vfo->Name, 10);
+            str[10] = '\0';
+            UI_PrintStringSmallBold(str, 0, LCD_WIDTH, 2);
+        }
+
+        const uint16_t totalSec = (uint16_t)((gEeprom.TX_TIMEOUT_TIMER + 1u) * 5u);
+        const uint16_t remSec   = (uint16_t)(gTxTimerCountdown_500ms / 2u);
+        const uint16_t elapsed  = (totalSec > remSec) ? (uint16_t)(totalSec - remSec) : totalSec;
+        sprintf(str, "%02u:%02u / %02u:%02u", (unsigned)(elapsed / 60u), (unsigned)(elapsed % 60u),
+                (unsigned)(totalSec / 60u), (unsigned)(totalSec % 60u));
+        UI_PrintStringSmallNormal(str, 0, LCD_WIDTH, 3);
+
+        // Progress bar (x = 10..118 on page 5)
+        gFrameBuffer[5][10] = 0x3E;
+        gFrameBuffer[5][117] = 0x3E;
+        for (uint8_t x = 11; x < 117; x++)
+            gFrameBuffer[5][x] = 0x22;
+        const uint8_t fillW = (totalSec > 0) ? (uint8_t)((uint32_t)elapsed * 104u / totalSec) : 0;
+        for (uint8_t dx = 0; dx < fillW && dx < 104; dx++)
+            gFrameBuffer[5][12u + dx] |= 0x1C;
+
+        UI_PrintStringSmallNormal("TOT", 4, 0, 6);
+        const char *pwr = (vfo->OUTPUT_POWER >= OUTPUT_POWER_HIGH) ? "HIGH" :
+                          (vfo->OUTPUT_POWER == OUTPUT_POWER_MID)  ? "MID"  : "LOW";
+        UI_PrintStringSmallNormal(pwr, 96, LCD_WIDTH - 2, 6);
+    } else {
+        // MOTOTRBO Main Screen (RX / Idle)
+        if (IS_MR_CHANNEL(chan))
+            sprintf(str, "CH %02u", (unsigned)(chan + 1u));
+        else
+            strcpy(str, "VFO");
+        UI_PrintStringSmallNormal(str, 4, 0, 0);
+
+        const bool isRpt = (vfo->pTX->Frequency != vfo->pRX->Frequency);
+        UI_PrintStringSmallNormal(isRpt ? "RPT" : "SMPLX", 88, LCD_WIDTH - 2, 0);
+
+        if (vfo->Name[0] != '\0' && vfo->Name[0] != (char)0xFF) {
+            memcpy(str, vfo->Name, 10);
+            str[10] = '\0';
+            UI_PrintStringSmallBold(str, 0, LCD_WIDTH, 2);
+        }
+
+        const uint32_t freq = vfo->pRX->Frequency;
+        sprintf(str, "%u.%05u MHz", (unsigned)(freq / 100000u), (unsigned)(freq % 100000u));
+        UI_PrintStringSmallNormal(str, 0, LCD_WIDTH, 3);
+
+        // Divider line above soft-key footer
+        for (uint8_t x = 0; x < LCD_WIDTH; x++)
+            gFrameBuffer[5][x] |= 0x04;
+
+        UI_PrintStringSmallNormal("Menu", 4, 0, 6);
+        UI_PrintStringSmallNormal(IS_MR_CHANNEL(chan) ? "MR" : "VFO", 54, 0, 6);
+        UI_PrintStringSmallNormal("Scan", 96, LCD_WIDTH - 2, 6);
+    }
+
+    ST7565_BlitFullScreen();
+}
+#endif
+
 void UI_DisplayMain(void)
 {
     char               String[22];
@@ -1512,6 +1584,15 @@ void UI_DisplayMain(void)
 #endif
 
     unsigned int activeTxVFO = gRxVfoIsActive ? gEeprom.RX_VFO : gEeprom.TX_VFO;
+
+#ifdef ENABLE_FEAT_F4HWN_LOGO_SAV
+    if (gSetting_set_sav == SET_SAV_LOGO_PLUS &&
+        gScanStateDir == SCAN_OFF &&
+        gInputBoxIndex == 0) {
+        UI_DisplayMainTrbo(activeTxVFO);
+        return;
+    }
+#endif
 
     for (unsigned int vfo_num = 0; vfo_num < 2; vfo_num++)
     {

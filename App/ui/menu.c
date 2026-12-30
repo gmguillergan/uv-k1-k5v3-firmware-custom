@@ -200,7 +200,7 @@ const char gSubMenu_SET_SAV[][7] FW_ASSET =
 {
     "OFF",
     "LOGO",
-    "LOGO+",
+    "TRBO",
     "MATRIX"
 };
 #endif

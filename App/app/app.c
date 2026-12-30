@@ -210,24 +210,49 @@ static void ScreenSaverRenderMatrix(bool reset)
     ST7565_BlitFullScreen();
 }
 
-static void ScreenSaverScrollLogoLine(uint8_t *line)
-{
-    const uint8_t first = line[0];
-
-    memmove(line, line + 1, LCD_WIDTH - 1);
-    line[LCD_WIDTH - 1] = first;
-}
+static uint8_t gTrboPulsePos = 0;
 
 static void ScreenSaverRenderLogoPlus(bool reset)
 {
-    if (reset) {
-        UI_DisplayLogo();
-        return;
-    }
+    char str[20];
+    if (reset)
+        gTrboPulsePos = 0;
+    else
+        gTrboPulsePos = (uint8_t)((gTrboPulsePos + 3u) % 172u);
 
-    ScreenSaverScrollLogoLine(gStatusLine);
-    for (uint8_t line = 0; line < FRAME_LINES; line++)
-        ScreenSaverScrollLogoLine(gFrameBuffer[line]);
+    memset(gStatusLine, 0, sizeof(gStatusLine));
+    memset(gFrameBuffer, 0, sizeof(gFrameBuffer));
+
+    // Status line: TPT pill on left + battery % on right
+    if (gEeprom.TPT != 0) {
+        static const char *const kTptBadge[] = { "", "TRBO", "P25", "CHRP" };
+        if (gEeprom.TPT < ARRAY_SIZE(kTptBadge)) {
+            const char *badge = kTptBadge[gEeprom.TPT];
+            uint8_t n = 0;
+            while (badge[n] != '\0') n++;
+            GUI_DisplaySmallestInverse(badge, 2, 0, true, true, (uint8_t)(2u + 2u + n * 4u));
+        }
+    }
+    UI_DrawStatusBattery(gStatusLine, str);
+
+    // MOTOTRBO Standby Center Display
+    UI_PrintStringSmallBold("MOTOTRBO", 0, LCD_WIDTH, 1);
+
+    const uint32_t freq = gRxVfo->pRX->Frequency;
+    if (gRxVfo->Name[0] != '\0' && gRxVfo->Name[0] != (char)0xFF) {
+        memcpy(str, gRxVfo->Name, 10);
+        str[10] = '\0';
+        UI_PrintStringSmallBold(str, 0, LCD_WIDTH, 3);
+    }
+    sprintf(str, "%u.%05u MHz", (unsigned)(freq / 100000u), (unsigned)(freq % 100000u));
+    UI_PrintStringSmallNormal(str, 0, LCD_WIDTH, 4);
+
+    // Subtle gliding heartbeat scan line on bottom page
+    for (uint8_t x = 18; x < 110; x++)
+        gFrameBuffer[6][x] |= 0x10;
+    const uint8_t off = (gTrboPulsePos <= 86u) ? gTrboPulsePos : (uint8_t)(172u - gTrboPulsePos);
+    for (uint8_t dx = 0; dx < 6; dx++)
+        gFrameBuffer[6][18u + off + dx] |= 0x38;
 
     ST7565_BlitStatusLine();
     ST7565_BlitFullScreen();
@@ -314,7 +339,7 @@ static bool ScreenSaverAnimate(void)
             return true;
         }
     } else if (gSetting_set_sav == SET_SAV_LOGO_PLUS) {
-        if (++gScreenSaverTick >= 16u) {
+        if (++gScreenSaverTick >= 4u) {
             gScreenSaverTick = 0;
             ScreenSaverRenderLogoPlus(false);
             return true;
