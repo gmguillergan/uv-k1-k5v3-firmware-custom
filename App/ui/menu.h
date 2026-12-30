@@ -98,6 +98,7 @@ enum
     MENU_TPT_VOL,
     MENU_BOOT_SND,
     MENU_RX_BEEP,
+    MENU_MDC_MODE,
     MENU_VOL,
     MENU_BAT_TXT,
     MENU_AM,
@@ -278,6 +279,7 @@ extern const char            gSubMenu_ROGER[9][8];
 extern const char            gSubMenu_TPT[4][6];
 extern const char            gSubMenu_TPT_VOL[4][5];
 extern const char            gSubMenu_BOOT_SND[4][7];
+extern const char            gSubMenu_MDC_MODE[3][5];
 extern const char            gSubMenu_RESET[2][4];
 extern const char            gSubMenu_F_LOCK[F_LOCK_LEN][25];
 extern const char            gSubMenu_RX_TX[4][6];

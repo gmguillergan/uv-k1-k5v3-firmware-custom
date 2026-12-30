@@ -242,6 +242,13 @@ const char gSubMenu_BOOT_SND[][7] FW_ASSET =
     "STOCK"
 };
 
+const char gSubMenu_MDC_MODE[][5] FW_ASSET =
+{
+    "BOT",
+    "EOT",
+    "BOTH"
+};
+
 const char gSubMenu_RESET[][4] FW_ASSET =
 {
     "VFO",
@@ -561,7 +568,7 @@ static const uint8_t CatAudio[]   = {
 #endif
 };
 static const uint8_t CatRadio[]   = {
-    MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_TPT, MENU_TPT_VOL, MENU_BOOT_SND, MENU_RX_BEEP, MENU_VOX, MENU_TDR,
+    MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_TPT, MENU_TPT_VOL, MENU_BOOT_SND, MENU_RX_BEEP, MENU_MDC_MODE, MENU_VOX, MENU_TDR,
     MENU_MY_CALL,
     MENU_APRS, MENU_APRS_ACK, MENU_APRS_BCN,
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
@@ -1509,6 +1516,10 @@ void UI_DisplayMenu(void)
 
         case MENU_BOOT_SND:
             MENU_SET_CHOICES(gSubMenu_BOOT_SND);
+            goto copy_menu_choice;
+
+        case MENU_MDC_MODE:
+            MENU_SET_CHOICES(gSubMenu_MDC_MODE);
             goto copy_menu_choice;
 
         case MENU_VOL: {

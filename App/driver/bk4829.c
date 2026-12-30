@@ -2025,7 +2025,8 @@ void BK4819_PlayRoger(BK4819_FilterBandwidth_t Bandwidth)
     if (gEeprom.ROGER == ROGER_MODE_ROGER) {
         BK4819_PlayRogerNormal(Bandwidth);
     } else if (gEeprom.ROGER == ROGER_MODE_MDC) {
-        BK4819_PlayRogerMDC();
+        if (gEeprom.MDC_MODE == 1 || gEeprom.MDC_MODE == 2)
+            BK4819_PlayRogerMDC();
     } else if (gEeprom.ROGER >= ROGER_MODE_NEXTEL && gEeprom.ROGER <= ROGER_MODE_BLIP) {
         BK4819_PlayRogerCustom(Bandwidth, gEeprom.ROGER);
     }

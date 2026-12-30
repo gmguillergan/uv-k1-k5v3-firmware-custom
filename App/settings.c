@@ -355,6 +355,7 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
     gEeprom.DTMF_CODE_PERSIST_TIME  = (Data[0] < 101) ? Data[0] * 10 : 100;
     gEeprom.DTMF_CODE_INTERVAL_TIME = (Data[1] < 101) ? Data[1] * 10 : 100;
     gEeprom.RX_BEEP                 = (Data[3] <   2) ? Data[3] : false;
+    gEeprom.MDC_MODE                = (Data[4] <   3) ? Data[4] : 1;
 
 #ifdef ENABLE_DTMF_CALLING
     gEeprom.PERMIT_REMOTE_KILL      = (Data[2] <   2) ? Data[2] : true;
@@ -1127,6 +1128,7 @@ void SETTINGS_SaveSettings(void)
     State[0] = gEeprom.DTMF_CODE_PERSIST_TIME / 10U;
     State[1] = gEeprom.DTMF_CODE_INTERVAL_TIME / 10U;
     State[3] = gEeprom.RX_BEEP;
+    State[4] = gEeprom.MDC_MODE;
 #ifdef ENABLE_DTMF_CALLING
     State[2] = gEeprom.PERMIT_REMOTE_KILL;
 #endif

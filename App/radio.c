@@ -1343,6 +1343,14 @@ void RADIO_PrepareTX(void)
 
     FUNCTION_Select(FUNCTION_TRANSMIT);
 
+#ifdef ENABLE_TX1750
+    if (!gTx1750Active)
+#endif
+    {
+        if (gEeprom.ROGER == ROGER_MODE_MDC && (gEeprom.MDC_MODE == 0 || gEeprom.MDC_MODE == 2))
+            BK4819_PlayRogerMDC();
+    }
+
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
     RXTX_LOG_BeginTx(gCurrentVfo);
 #endif

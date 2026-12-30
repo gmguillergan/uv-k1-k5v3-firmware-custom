@@ -82,6 +82,7 @@
     MENU_ITEM("TPTVol",      MENU_TPT_VOL       )
     MENU_ITEM("BootSn",      MENU_BOOT_SND      )
     MENU_ITEM("RxBeep",      MENU_RX_BEEP       )
+    MENU_ITEM("MdcMod",      MENU_MDC_MODE      )
     MENU_ITEM("STE",         MENU_STE           )
     MENU_ITEM("RP STE",      MENU_RP_STE        )
     MENU_ITEM("1 Call",      MENU_1_CALL        )
