@@ -1089,25 +1089,20 @@ void BK4819_PlayStartupTone(uint8_t mode) {
         return;
     }
 
-    // Mode 1 (default): Full DM4601 startup chime measured from reference audio:
-    // Part 1: G5 (784) -> E5 (659) -> C6 (1047), 0 ms gaps
-    BK4819_WriteRegister(BK4819_REG_71, scale_freq(784));
+    // Mode 1 (default): Custom DM4601 startup chime:
+    // Part 1: G4 (392) -> E4 (330) -> C5 (523), 0 ms gaps
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(392));
     BK4819_ExitTxMute();
     SYSTEM_DelayMs(200);
-    BK4819_WriteRegister(BK4819_REG_71, scale_freq(659));
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(330));
     SYSTEM_DelayMs(200);
-    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1047));
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(523));
     SYSTEM_DelayMs(190);
     BK4819_EnterTxMute();
 
     SYSTEM_DelayMs(80);
 
-    // Part 2: Double C6 chirp + ascending C6 -> E6 -> G6 flourish
-    BK4819_PlayToneRaw(1047, 110);
-    SYSTEM_DelayMs(40);
-    BK4819_PlayToneRaw(1047, 90);
-    SYSTEM_DelayMs(40);
-
+    // Part 2: Ascending C6 -> E6 -> G6 flourish
     BK4819_WriteRegister(BK4819_REG_71, scale_freq(1047));
     BK4819_ExitTxMute();
     SYSTEM_DelayMs(70);
