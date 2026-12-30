@@ -25,6 +25,7 @@
 #include "driver/backlight.h"
 #include "driver/bk4819.h"
 #include "driver/gpio.h"
+#include "driver/keyboard.h"
 #include "driver/system.h"
 #include "driver/systick.h"
 #include "driver/voice.h"
@@ -283,21 +284,81 @@ void AUDIO_PlayEmergencyAlert(void)
     AUDIO_AudioPathOn();
     SYSTEM_DelayMs(40);
 
-    // 3 crisp Motorola-style 2-tone alert pulses synced with Red/Green/Amber LED + backlight flash
-    for (uint8_t i = 0; i < 3; i++) {
+    // Helper macro: stop immediately on any new key or PTT press after trigger release.
+    bool released = false;
+    bool cancelled = false;
+    #define EMERG_CHECK_CANCEL() do {                                   \
+        if (KEYBOARD_Poll() == KEY_INVALID) released = true;            \
+        else if (released) { cancelled = true; }                        \
+        if (released && GPIO_IsPttPressed()) { cancelled = true; }      \
+    } while (0)
+
+    // 1. 3-pulse hi-lo pre-alert (1440 <-> 960 Hz) + Red/Amber/Green LED + BL + Flashlight
+    for (uint8_t i = 0; i < 3 && !cancelled; i++) {
+        EMERG_CHECK_CANCEL();
+        if (cancelled) break;
         BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, true);
-        BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, (i == 2)); // Amber on 3rd pulse
+        BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, (i == 2));
+        GPIO_SetOutputPin(GPIO_PIN_FLASHLIGHT);
         BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MAX);
-        BK4819_PlayToneRaw(1440, 110);
+        BK4819_PlayToneRaw(1440, 90);
+
+        EMERG_CHECK_CANCEL();
+        if (cancelled) break;
+        BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, false);
+        BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, true);
+        GPIO_ResetOutputPin(GPIO_PIN_FLASHLIGHT);
+        BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MIN);
+        BK4819_PlayToneRaw(960, 90);
+    }
+
+    // 2. Morse Code SOS (... --- ...) at 1000 Hz synced with flashlight strobe
+    if (!cancelled) {
+        static const uint16_t sos_ms[] = { 70, 70, 70, 210, 210, 210, 70, 70, 70 };
+        SYSTEM_DelayMs(120);
+        for (uint8_t i = 0; i < ARRAY_SIZE(sos_ms) && !cancelled; i++) {
+            EMERG_CHECK_CANCEL();
+            if (cancelled) break;
+            BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, true);
+            BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, (i >= 3 && i < 6));
+            GPIO_SetOutputPin(GPIO_PIN_FLASHLIGHT);
+            BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MAX);
+            BK4819_PlayToneRaw(1000, sos_ms[i]);
+
+            BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, false);
+            BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, false);
+            GPIO_ResetOutputPin(GPIO_PIN_FLASHLIGHT);
+            BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MIN);
+            SYSTEM_DelayMs((i == 2 || i == 5) ? 180 : 70);
+        }
+        SYSTEM_DelayMs(120);
+    }
+
+    // 3. Continuous beep-boop (1440 <-> 960 Hz) + LED + Backlight + Flashlight strobe
+    for (uint16_t i = 0; !cancelled; i++) {
+        EMERG_CHECK_CANCEL();
+        if (cancelled) break;
+
+        BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, true);
+        BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, ((i & 1u) != 0u));
+        GPIO_SetOutputPin(GPIO_PIN_FLASHLIGHT);
+        BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MAX);
+        BK4819_PlayToneRaw(1440, 140);
+
+        EMERG_CHECK_CANCEL();
+        if (cancelled) break;
 
         BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, false);
         BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, true);
+        GPIO_ResetOutputPin(GPIO_PIN_FLASHLIGHT);
         BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MIN);
-        BK4819_PlayToneRaw(960, 110);
+        BK4819_PlayToneRaw(960, 140);
     }
+    #undef EMERG_CHECK_CANCEL
 
     BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, false);
     BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, false);
+    GPIO_ResetOutputPin(GPIO_PIN_FLASHLIGHT);
     BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MAX);
 
     AUDIO_AudioPathOff();
