@@ -22,6 +22,7 @@
 #ifdef ENABLE_FMRADIO_EMBEDDED
     #include "driver/bk1080.h"
 #endif
+#include "driver/backlight.h"
 #include "driver/bk4819.h"
 #include "driver/gpio.h"
 #include "driver/system.h"
@@ -258,6 +259,62 @@ void AUDIO_PlayRxBeep(void)
 void AUDIO_PlayWrapChirp(void)
 {
     AUDIO_PlayLocalTone(6);
+}
+
+void AUDIO_PlayEmergencyAlert(void)
+{
+    if (gCurrentFunction == FUNCTION_TRANSMIT)
+        return;
+
+#ifdef ENABLE_FMRADIO_EMBEDDED
+    if (gFmRadioMode)
+        BK1080_Mute(true);
+#endif
+
+    AUDIO_AudioPathOff();
+    if (gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
+        BK4819_RX_TurnOn();
+    SYSTEM_DelayMs(20);
+
+    uint16_t ToneConfig = BK4819_ReadRegister(BK4819_REG_71);
+    BK4819_PrepareToPlayTone(true);
+    AUDIO_ApplyTptGain();
+    SYSTEM_DelayMs(2);
+    AUDIO_AudioPathOn();
+    SYSTEM_DelayMs(40);
+
+    // 3 crisp Motorola-style 2-tone alert pulses synced with Red/Green/Amber LED + backlight flash
+    for (uint8_t i = 0; i < 3; i++) {
+        BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, true);
+        BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, (i == 2)); // Amber on 3rd pulse
+        BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MAX);
+        BK4819_PlayToneRaw(1440, 110);
+
+        BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, false);
+        BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, true);
+        BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MIN);
+        BK4819_PlayToneRaw(960, 110);
+    }
+
+    BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, false);
+    BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, false);
+    BACKLIGHT_SetBrightness(gEeprom.BACKLIGHT_MAX);
+
+    AUDIO_AudioPathOff();
+    SYSTEM_DelayMs(5);
+    BK4819_TurnsOffTones_TurnsOnRX();
+    SYSTEM_DelayMs(5);
+    BK4819_WriteRegister(BK4819_REG_71, ToneConfig);
+
+    if (gEnableSpeaker)
+        AUDIO_AudioPathOn();
+
+#ifdef ENABLE_FMRADIO_EMBEDDED
+    if (gFmRadioMode)
+        BK1080_Mute(false);
+#endif
+    if (gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
+        BK4819_Sleep();
 }
 
 #ifdef ENABLE_VOICE

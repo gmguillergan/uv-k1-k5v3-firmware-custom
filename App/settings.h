@@ -136,8 +136,9 @@ enum ACTION_OPT_t {
     ACTION_OPT_BEACON         = 23,
     ACTION_OPT_TONECALL       = 24,
     ACTION_OPT_APRS           = 25,   // resident background APRS (Bell 202) RX
+    ACTION_OPT_EMERG_ALERT    = 26,   // Motorola local emergency alert + LED/BL flash
 
-    ACTION_OPT_LEN            = 26
+    ACTION_OPT_LEN            = 27
 };
 
 #ifdef ENABLE_VOICE

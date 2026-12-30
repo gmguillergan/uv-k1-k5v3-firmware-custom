@@ -67,6 +67,7 @@ static void ACTION_Beam(void);
 
 #ifdef ENABLE_FEAT_F4HWN_OVERLAY_APPS
 static void ACTION_ToneCall(void);
+static void ACTION_EmergencyAlert(void);
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
 static void ACTION_RxTxLog(void);
 #endif
@@ -148,6 +149,7 @@ void (*const action_opt_table[ACTION_OPT_LEN])(void) = {
 #if defined(ENABLE_FEAT_F4HWN_APRS) && defined(ENABLE_FEAT_F4HWN_OVERLAY_APPS)
     [ACTION_OPT_APRS] = &ACTION_Aprs,
 #endif
+    [ACTION_OPT_EMERG_ALERT] = &ACTION_EmergencyAlert,
 };
 
 static_assert(ARRAY_SIZE(action_opt_table) == ACTION_OPT_LEN);
@@ -159,7 +161,8 @@ static_assert(ACTION_OPT_FOXHUNT == 22);
 static_assert(ACTION_OPT_BEACON == 23);
 static_assert(ACTION_OPT_TONECALL == 24);
 static_assert(ACTION_OPT_APRS == 25);
-static_assert(ACTION_OPT_LEN == 26);
+static_assert(ACTION_OPT_EMERG_ALERT == 26);
+static_assert(ACTION_OPT_LEN == 27);
 
 bool ACTION_IsAvailable(uint8_t action)
 {
@@ -555,6 +558,11 @@ static void ACTION_Beam(void)
 static void ACTION_ToneCall(void)
 {
     ACTION_LaunchApp(APP_SHORTCUT_TONECALL);
+}
+
+static void ACTION_EmergencyAlert(void)
+{
+    AUDIO_PlayEmergencyAlert();
 }
 
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG

@@ -433,7 +433,8 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
     X(ACTION_OPT_FOXHUNT,        "FOX HUNT") \
     X(ACTION_OPT_BEACON,         "BEACON") \
     X(ACTION_OPT_TONECALL,       "TONE CALL") \
-    X(ACTION_OPT_APRS,           "APRS")
+    X(ACTION_OPT_APRS,           "APRS") \
+    X(ACTION_OPT_EMERG_ALERT,    "EMERGENCY")
 
 #define SIDEFUNCTION_NAME_ENTRY(action, name) [action] = name,
 const char gSubMenu_SIDEFUNCTIONS[ACTION_OPT_LEN][14] FW_ASSET =
