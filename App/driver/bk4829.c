@@ -1933,9 +1933,8 @@ void BK4819_PlayRogerMDC(void)
     BK4819_WriteRegister(BK4819_REG_58, 0x0000);
 }
 
-static void BK4819_PlayRogerNextel(BK4819_FilterBandwidth_t Bandwidth)
+static void BK4819_PlayRogerCustom(BK4819_FilterBandwidth_t Bandwidth, ROGER_Mode_t mode)
 {
-    // Over-the-air Nextel / iDEN-style crisp double chirp
     BK4819_EnterTxMute();
     BK4819_SetAF(BK4819_AF_MUTE);
 
@@ -1951,9 +1950,52 @@ static void BK4819_PlayRogerNextel(BK4819_FilterBandwidth_t Bandwidth)
         BK4819_REG_70_ENABLE_TONE1 |
         (rogerToneGain << BK4819_REG_70_SHIFT_TONE1_TUNING_GAIN));
 
-    BK4819_PlayToneRaw(1800, 25);
-    SYSTEM_DelayMs(15);
-    BK4819_PlayToneRaw(1800, 25);
+    switch (mode) {
+    case ROGER_MODE_NEXTEL:
+        // Nextel / iDEN-style crisp double chirp
+        BK4819_PlayToneRaw(1800, 25);
+        SYSTEM_DelayMs(15);
+        BK4819_PlayToneRaw(1800, 25);
+        break;
+    case ROGER_MODE_QUINDAR:
+        // NASA Apollo Quindar out-tone (2475 Hz, 220 ms)
+        BK4819_PlayToneRaw(2475, 220);
+        break;
+    case ROGER_MODE_CW_K:
+        // Morse "K" (- . -) at 750 Hz ("over, go ahead")
+        BK4819_PlayToneRaw(750, 120);
+        SYSTEM_DelayMs(40);
+        BK4819_PlayToneRaw(750, 40);
+        SYSTEM_DelayMs(40);
+        BK4819_PlayToneRaw(750, 120);
+        break;
+    case ROGER_MODE_MICRO:
+        // Tactical 3-note ascending micro-chirp, 0 ms gaps
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(900));
+        BK4819_ExitTxMute();
+        SYSTEM_DelayMs(25);
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(1200));
+        SYSTEM_DelayMs(25);
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(1500));
+        SYSTEM_DelayMs(25);
+        BK4819_EnterTxMute();
+        break;
+    case ROGER_MODE_DROP:
+        // Motorola-style descending 2-tone drop, 0 ms gap
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(1500));
+        BK4819_ExitTxMute();
+        SYSTEM_DelayMs(50);
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(1000));
+        SYSTEM_DelayMs(80);
+        BK4819_EnterTxMute();
+        break;
+    case ROGER_MODE_BLIP:
+        // Minimal repeater-style courtesy blip
+        BK4819_PlayToneRaw(880, 60);
+        break;
+    default:
+        break;
+    }
 
     BK4819_WriteRegister(BK4819_REG_70, 0x0000);
 
@@ -1969,8 +2011,8 @@ void BK4819_PlayRoger(BK4819_FilterBandwidth_t Bandwidth)
         BK4819_PlayRogerNormal(Bandwidth);
     } else if (gEeprom.ROGER == ROGER_MODE_MDC) {
         BK4819_PlayRogerMDC();
-    } else if (gEeprom.ROGER == ROGER_MODE_NEXTEL) {
-        BK4819_PlayRogerNextel(Bandwidth);
+    } else if (gEeprom.ROGER >= ROGER_MODE_NEXTEL && gEeprom.ROGER <= ROGER_MODE_BLIP) {
+        BK4819_PlayRogerCustom(Bandwidth, gEeprom.ROGER);
     }
 }
 

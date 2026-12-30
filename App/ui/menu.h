@@ -273,7 +273,7 @@ extern const char gSubMenu_PTT_ID[5][15];
     extern const char        gSubMenu_PONMSG[4][8];
 #endif
 
-extern const char            gSubMenu_ROGER[4][7];
+extern const char            gSubMenu_ROGER[9][8];
 extern const char            gSubMenu_TPT[4][6];
 extern const char            gSubMenu_TPT_VOL[4][5];
 extern const char            gSubMenu_BOOT_SND[4][7];

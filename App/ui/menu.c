@@ -205,12 +205,17 @@ const char gSubMenu_SET_SAV[][7] FW_ASSET =
 };
 #endif
 
-const char gSubMenu_ROGER[][7] FW_ASSET =
+const char gSubMenu_ROGER[][8] FW_ASSET =
 {
     "OFF",
     "ROGER",
     "MDC",
-    "NEXTEL"
+    "NEXTEL",
+    "QUINDAR",
+    "CW K",
+    "MICRO",
+    "DROP",
+    "BLIP"
 };
 
 const char gSubMenu_TPT[][6] FW_ASSET =
