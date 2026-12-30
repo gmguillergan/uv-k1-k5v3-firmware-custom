@@ -1215,7 +1215,7 @@ void UI_DisplayMenu(void)
             else if (m == MENU_TOT)
             {
                 seconds += 5;
-                gaugeMin = 5;
+                gaugeMin = 2;
                 gaugeMax = 179;
             }
             sprintf(String, "%02dm:%02ds", seconds / 60, seconds % 60);
