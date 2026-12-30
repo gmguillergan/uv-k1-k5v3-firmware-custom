@@ -135,6 +135,68 @@ void AUDIO_PlayBeep(BEEP_Type_t Beep)
 #endif
 }
 
+void AUDIO_PlayTalkPermitTone(void)
+{
+    if (!gEeprom.TPT)
+        return;
+
+    if (gCurrentFunction == FUNCTION_MONITOR)
+        return;
+
+#ifdef ENABLE_FMRADIO_EMBEDDED
+    if (gFmRadioMode)
+        BK1080_Mute(true);
+#endif
+
+    AUDIO_AudioPathOff();
+
+    if (gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
+        BK4819_RX_TurnOn();
+
+    SYSTEM_DelayMs(20);
+
+    uint16_t ToneConfig = BK4819_ReadRegister(BK4819_REG_71);
+
+    BK4819_PrepareToPlayTone(true);
+
+    SYSTEM_DelayMs(2);
+
+    AUDIO_AudioPathOn();
+
+    SYSTEM_DelayMs(60);
+
+    BK4819_PlayTalkPermitTone();
+
+    AUDIO_AudioPathOff();
+
+    SYSTEM_DelayMs(5);
+    BK4819_TurnsOffTones_TurnsOnRX();
+    SYSTEM_DelayMs(5);
+    BK4819_WriteRegister(BK4819_REG_71, ToneConfig);
+
+#ifdef ENABLE_FMRADIO_EMBEDDED
+    const bool isFmRadio = gFmRadioMode;
+
+    if (isFmRadio)
+        SYSTEM_DelayMs(10);
+#endif
+
+    if (gEnableSpeaker)
+        AUDIO_AudioPathOn();
+
+#ifdef ENABLE_FMRADIO_EMBEDDED
+    if (isFmRadio)
+        BK1080_Mute(false);
+#endif
+
+    if (gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
+        BK4819_Sleep();
+
+#ifdef ENABLE_VOX
+    gVoxResumeCountdown = 80;
+#endif
+}
+
 #ifdef ENABLE_VOICE
 
 uint16_t gVoiceBuf[VOICE_BUF_CAP][VOICE_BUF_LEN];

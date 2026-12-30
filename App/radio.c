@@ -1319,6 +1319,11 @@ void RADIO_PrepareTX(void)
 
     // TX is allowed
 
+#ifdef ENABLE_TX1750
+    if (!gTx1750Active)
+#endif
+        AUDIO_PlayTalkPermitTone();
+
 #ifdef ENABLE_DTMF_CALLING
     if (gDTMF_ReplyState == DTMF_REPLY_ANI)
     {

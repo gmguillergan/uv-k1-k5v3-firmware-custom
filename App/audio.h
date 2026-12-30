@@ -51,6 +51,7 @@ typedef enum BEEP_Type_t BEEP_Type_t;
 extern BEEP_Type_t       gBeepToPlay;
 
 void AUDIO_PlayBeep(BEEP_Type_t Beep);
+void AUDIO_PlayTalkPermitTone(void);
 
 #define AUDIO_AudioPathOn() GPIO_EnableAudioPath()
 

@@ -376,6 +376,11 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
             *pMax = ARRAY_SIZE(gSubMenu_ROGER) - 1;
             break;
 
+        case MENU_TPT:
+            //*pMin = 0;
+            *pMax = 1;
+            break;
+
         case MENU_PONMSG:
             //*pMin = 0;
             *pMax = ARRAY_SIZE(gSubMenu_PONMSG) - 1;
@@ -907,6 +912,10 @@ void MENU_AcceptSetting(void)
             gEeprom.ROGER = gSubMenuSelection;
             break;
 
+        case MENU_TPT:
+            gEeprom.TPT = gSubMenuSelection;
+            break;
+
         case MENU_AM:
             gTxVfo->Modulation     = gSubMenuSelection;
             gRequestSaveChannel = 1;
@@ -1336,6 +1345,10 @@ void MENU_ShowCurrentSetting(void)
 
         case MENU_ROGER:
             gSubMenuSelection = gEeprom.ROGER;
+            break;
+
+        case MENU_TPT:
+            gSubMenuSelection = gEeprom.TPT;
             break;
 
         case MENU_AM:

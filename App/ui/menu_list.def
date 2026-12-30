@@ -78,6 +78,7 @@
     MENU_ITEM("Voice",       MENU_VOICE         )
 #endif
     MENU_ITEM("Roger",       MENU_ROGER         )
+    MENU_ITEM("TPT",         MENU_TPT           )
     MENU_ITEM("STE",         MENU_STE           )
     MENU_ITEM("RP STE",      MENU_RP_STE        )
     MENU_ITEM("1 Call",      MENU_1_CALL        )

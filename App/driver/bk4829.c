@@ -1030,6 +1030,30 @@ void BK4819_PlayToneRaw(const unsigned int tone_Hz, const unsigned int delay) {
     BK4819_EnterTxMute();
 }
 
+void BK4819_PlayTalkPermitTone(void) {
+    // MOTOTRBO (DMR) 4-tone Talk Permit Tone warble, 0 ms gaps
+    static const struct {
+        uint16_t freq_hz;
+        uint16_t delay_ms;
+    } tpt_seq[] = {
+        { 1570, 40 },
+        { 1040, 40 },
+        { 1570, 40 },
+        { 1320, 40 },
+    };
+
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(tpt_seq[0].freq_hz));
+    BK4819_ExitTxMute();
+    SYSTEM_DelayMs(tpt_seq[0].delay_ms);
+
+    for (uint8_t i = 1; i < ARRAY_SIZE(tpt_seq); i++) {
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(tpt_seq[i].freq_hz));
+        SYSTEM_DelayMs(tpt_seq[i].delay_ms);
+    }
+
+    BK4819_EnterTxMute();
+}
+
 // level 0 ~ 127
 void BK4819_PlaySingleTone(const unsigned int tone_Hz, const unsigned int delay, const unsigned int level, const bool play_speaker)
 {

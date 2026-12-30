@@ -94,6 +94,7 @@ enum
     MENU_D_LIVE_DEC,
     MENU_PONMSG,
     MENU_ROGER,
+    MENU_TPT,
     MENU_VOL,
     MENU_BAT_TXT,
     MENU_AM,
