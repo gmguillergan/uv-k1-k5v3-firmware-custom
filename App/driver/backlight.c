@@ -129,7 +129,12 @@ static void BACKLIGHT_Sound(void)
 #endif
     )
     {
-        AUDIO_PlayStartupTone();
+        if (gEeprom.BOOT_SND == 1 || gEeprom.BOOT_SND == 2) {
+            AUDIO_PlayStartupTone();
+        } else if (gEeprom.BOOT_SND == 3) {
+            AUDIO_PlayBeep(BEEP_880HZ_60MS_TRIPLE_BEEP);
+            AUDIO_PlayBeep(BEEP_880HZ_60MS_TRIPLE_BEEP);
+        }
     }
 
     gK5startup = false;

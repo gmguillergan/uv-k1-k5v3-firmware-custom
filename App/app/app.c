@@ -1499,7 +1499,10 @@ void APP_Update(void)
 
         APP_EndTransmission();
 
-        AUDIO_PlayBeep(BEEP_880HZ_60MS_TRIPLE_BEEP);
+        if (gEeprom.TPT != 0)
+            AUDIO_PlayTotAlertTone();
+        else
+            AUDIO_PlayBeep(BEEP_880HZ_60MS_TRIPLE_BEEP);
 
         RADIO_SetVfoState(VFO_STATE_TIMEOUT);
 

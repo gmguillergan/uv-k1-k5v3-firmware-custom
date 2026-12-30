@@ -153,7 +153,8 @@ enum ACTION_OPT_t {
 enum ROGER_Mode_t {
     ROGER_MODE_OFF = 0,
     ROGER_MODE_ROGER,
-    ROGER_MODE_MDC
+    ROGER_MODE_MDC,
+    ROGER_MODE_NEXTEL
 };
 typedef enum ROGER_Mode_t ROGER_Mode_t;
 
@@ -235,6 +236,7 @@ typedef struct {
     ROGER_Mode_t          ROGER;
     uint8_t               TPT;
     uint8_t               TPT_VOL;
+    uint8_t               BOOT_SND;
     uint8_t               REPEATER_TAIL_TONE_ELIMINATION;
     uint8_t               KEY_1_SHORT_PRESS_ACTION;
     uint8_t               KEY_1_LONG_PRESS_ACTION;

@@ -54,6 +54,8 @@ void AUDIO_PlayBeep(BEEP_Type_t Beep);
 void AUDIO_PlayTalkPermitTone(void);
 void AUDIO_PlayBonkTone(void);
 void AUDIO_PlayStartupTone(void);
+void AUDIO_PlayTotAlertTone(void);
+void AUDIO_PlayLowBattTone(void);
 
 #define AUDIO_AudioPathOn() GPIO_EnableAudioPath()
 

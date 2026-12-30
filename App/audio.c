@@ -177,8 +177,12 @@ static void AUDIO_PlayLocalTone(uint8_t kind)
         BK4819_PlayTalkPermitTone(gEeprom.TPT);
     else if (kind == 1)
         BK4819_PlayBonkTone();
+    else if (kind == 2)
+        BK4819_PlayStartupTone(gEeprom.BOOT_SND);
+    else if (kind == 3)
+        BK4819_PlayTotAlertTone();
     else
-        BK4819_PlayStartupTone();
+        BK4819_PlayLowBattTone();
 
     AUDIO_AudioPathOff();
 
@@ -227,6 +231,16 @@ void AUDIO_PlayBonkTone(void)
 void AUDIO_PlayStartupTone(void)
 {
     AUDIO_PlayLocalTone(2);
+}
+
+void AUDIO_PlayTotAlertTone(void)
+{
+    AUDIO_PlayLocalTone(3);
+}
+
+void AUDIO_PlayLowBattTone(void)
+{
+    AUDIO_PlayLocalTone(4);
 }
 
 #ifdef ENABLE_VOICE

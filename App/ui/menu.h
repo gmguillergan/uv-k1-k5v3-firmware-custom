@@ -96,6 +96,7 @@ enum
     MENU_ROGER,
     MENU_TPT,
     MENU_TPT_VOL,
+    MENU_BOOT_SND,
     MENU_VOL,
     MENU_BAT_TXT,
     MENU_AM,
@@ -272,9 +273,10 @@ extern const char gSubMenu_PTT_ID[5][15];
     extern const char        gSubMenu_PONMSG[4][8];
 #endif
 
-extern const char            gSubMenu_ROGER[3][6];
+extern const char            gSubMenu_ROGER[4][7];
 extern const char            gSubMenu_TPT[4][6];
 extern const char            gSubMenu_TPT_VOL[4][5];
+extern const char            gSubMenu_BOOT_SND[4][7];
 extern const char            gSubMenu_RESET[2][4];
 extern const char            gSubMenu_F_LOCK[F_LOCK_LEN][25];
 extern const char            gSubMenu_RX_TX[4][6];

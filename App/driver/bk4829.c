@@ -1077,8 +1077,19 @@ void BK4819_PlayBonkTone(void) {
     BK4819_PlayToneRaw(310, 150);
 }
 
-void BK4819_PlayStartupTone(void) {
-    // Full startup chime measured from reference audio:
+void BK4819_PlayStartupTone(uint8_t mode) {
+    if (mode == 2) {
+        // Classic Motorola XTS-style ascending double chirp, 0 ms gap
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(1200));
+        BK4819_ExitTxMute();
+        SYSTEM_DelayMs(45);
+        BK4819_WriteRegister(BK4819_REG_71, scale_freq(1650));
+        SYSTEM_DelayMs(95);
+        BK4819_EnterTxMute();
+        return;
+    }
+
+    // Mode 1 (default): Full DM4601 startup chime measured from reference audio:
     // Part 1: G5 (784) -> E5 (659) -> C6 (1047), 0 ms gaps
     BK4819_WriteRegister(BK4819_REG_71, scale_freq(784));
     BK4819_ExitTxMute();
@@ -1104,6 +1115,25 @@ void BK4819_PlayStartupTone(void) {
     SYSTEM_DelayMs(65);
     BK4819_WriteRegister(BK4819_REG_71, scale_freq(1568));
     SYSTEM_DelayMs(110);
+    BK4819_EnterTxMute();
+}
+
+void BK4819_PlayTotAlertTone(void) {
+    // Motorola-style TOT alert / pre-timeout chirp
+    BK4819_PlayToneRaw(1570, 45);
+    SYSTEM_DelayMs(25);
+    BK4819_PlayToneRaw(1570, 45);
+    SYSTEM_DelayMs(25);
+    BK4819_PlayToneRaw(1040, 90);
+}
+
+void BK4819_PlayLowBattTone(void) {
+    // Motorola-style descending low-battery warning chirp, 0 ms gap
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1480));
+    BK4819_ExitTxMute();
+    SYSTEM_DelayMs(35);
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(988));
+    SYSTEM_DelayMs(55);
     BK4819_EnterTxMute();
 }
 
@@ -1908,12 +1938,44 @@ void BK4819_PlayRogerMDC(void)
     BK4819_WriteRegister(BK4819_REG_58, 0x0000);
 }
 
+static void BK4819_PlayRogerNextel(BK4819_FilterBandwidth_t Bandwidth)
+{
+    // Over-the-air Nextel / iDEN-style crisp double chirp
+    BK4819_EnterTxMute();
+    BK4819_SetAF(BK4819_AF_MUTE);
+
+    const uint8_t rogerToneGain = (Bandwidth == BK4819_FILTER_BW_WIDE) ? 32u : 67u;
+
+    if (Bandwidth == BK4819_FILTER_BW_WIDE)
+        BK4819_SetFilterBandwidth(BK4819_FILTER_BW_NARROW, true);
+
+    BK4819_EnableTXLink();
+    SYSTEM_DelayMs(50);
+
+    BK4819_WriteRegister(BK4819_REG_70,
+        BK4819_REG_70_ENABLE_TONE1 |
+        (rogerToneGain << BK4819_REG_70_SHIFT_TONE1_TUNING_GAIN));
+
+    BK4819_PlayToneRaw(1800, 25);
+    SYSTEM_DelayMs(15);
+    BK4819_PlayToneRaw(1800, 25);
+
+    BK4819_WriteRegister(BK4819_REG_70, 0x0000);
+
+    if (Bandwidth == BK4819_FILTER_BW_WIDE)
+        BK4819_SetFilterBandwidth(Bandwidth, true);
+
+    BK4819_WriteRegister(BK4819_REG_30, 0xC1FE);
+}
+
 void BK4819_PlayRoger(BK4819_FilterBandwidth_t Bandwidth)
 {
     if (gEeprom.ROGER == ROGER_MODE_ROGER) {
         BK4819_PlayRogerNormal(Bandwidth);
     } else if (gEeprom.ROGER == ROGER_MODE_MDC) {
         BK4819_PlayRogerMDC();
+    } else if (gEeprom.ROGER == ROGER_MODE_NEXTEL) {
+        BK4819_PlayRogerNextel(Bandwidth);
     }
 }
 
