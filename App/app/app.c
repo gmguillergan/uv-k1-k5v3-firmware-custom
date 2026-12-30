@@ -211,41 +211,40 @@ static void ScreenSaverRenderMatrix(bool reset)
 }
 
 static uint8_t gTrboPulsePos = 0;
+static uint8_t gTrboFlipTick = 0;
 
 static void ScreenSaverRenderLogoPlus(bool reset)
 {
     char str[20];
-    if (reset)
+    if (reset) {
         gTrboPulsePos = 0;
-    else
+        gTrboFlipTick = 0;
+    } else {
         gTrboPulsePos = (uint8_t)((gTrboPulsePos + 3u) % 172u);
+        gTrboFlipTick++;
+    }
 
     memset(gStatusLine, 0, sizeof(gStatusLine));
     memset(gFrameBuffer, 0, sizeof(gFrameBuffer));
 
-    // Status line: TPT pill on left + battery % on right
-    if (gEeprom.TPT != 0) {
-        static const char *const kTptBadge[] = { "", "TRBO", "P25", "CHRP" };
-        if (gEeprom.TPT < ARRAY_SIZE(kTptBadge)) {
-            const char *badge = kTptBadge[gEeprom.TPT];
-            uint8_t n = 0;
-            while (badge[n] != '\0') n++;
-            GUI_DisplaySmallestInverse(badge, 2, 0, true, true, (uint8_t)(2u + 2u + n * 4u));
-        }
-    }
+    // Status line: battery % on right (clean stock look)
     UI_DrawStatusBattery(gStatusLine, str);
 
-    // MOTOTRBO Standby Center Display
-    UI_PrintStringSmallBold("MOTOTRBO", 0, LCD_WIDTH, 1);
+    // ON STANDBY Header
+    UI_PrintStringSmallBold("ON STANDBY", 0, LCD_WIDTH, 1);
 
-    const uint32_t freq = gRxVfo->pRX->Frequency;
-    if (gRxVfo->Name[0] != '\0' && gRxVfo->Name[0] != (char)0xFF) {
+    // Alternate channel name and frequency on line 3 (~1s each, zero overlap)
+    const bool hasName = (gRxVfo->Name[0] != '\0' && gRxVfo->Name[0] != (char)0xFF);
+    const bool showName = hasName && (((gTrboFlipTick / 25u) & 1u) == 0u);
+    if (showName) {
         memcpy(str, gRxVfo->Name, 10);
         str[10] = '\0';
         UI_PrintStringSmallBold(str, 0, LCD_WIDTH, 3);
+    } else {
+        const uint32_t freq = gRxVfo->pRX->Frequency;
+        sprintf(str, "%u.%05u MHz", (unsigned)(freq / 100000u), (unsigned)(freq % 100000u));
+        UI_PrintStringSmallNormal(str, 0, LCD_WIDTH, 3);
     }
-    sprintf(str, "%u.%05u MHz", (unsigned)(freq / 100000u), (unsigned)(freq % 100000u));
-    UI_PrintStringSmallNormal(str, 0, LCD_WIDTH, 4);
 
     // Subtle gliding heartbeat scan line on bottom page
     for (uint8_t x = 18; x < 110; x++)

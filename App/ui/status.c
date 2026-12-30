@@ -388,18 +388,6 @@ void UI_DisplayStatus()
     }
 #endif
 
-#ifdef ENABLE_FEAT_F4HWN
-    if (gScreenToDisplay != DISPLAY_MENU && gEeprom.TPT != 0) {
-        static const char *const kTptBadge[] = { "", "TRBO", "P25", "CHRP" };
-        if (gEeprom.TPT < ARRAY_SIZE(kTptBadge)) {
-            const char *badge = kTptBadge[gEeprom.TPT];
-            uint8_t n = 0;
-            while (badge[n] != '\0') n++;
-            GUI_DisplaySmallestInverse(badge, 38, 0, true, true, (uint8_t)(38u + 2u + n * 4u));
-        }
-    }
-#endif
-
     // **************
 
     ST7565_BlitStatusLine();
