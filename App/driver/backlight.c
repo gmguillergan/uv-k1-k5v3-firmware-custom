@@ -129,8 +129,7 @@ static void BACKLIGHT_Sound(void)
 #endif
     )
     {
-        AUDIO_PlayBeep(BEEP_880HZ_60MS_TRIPLE_BEEP);
-        AUDIO_PlayBeep(BEEP_880HZ_60MS_TRIPLE_BEEP);
+        AUDIO_PlayStartupTone();
     }
 
     gK5startup = false;

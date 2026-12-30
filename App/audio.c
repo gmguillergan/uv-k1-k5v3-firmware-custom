@@ -135,22 +135,29 @@ void AUDIO_PlayBeep(BEEP_Type_t Beep)
 #endif
 }
 
-void AUDIO_PlayTalkPermitTone(void)
+static void AUDIO_ApplyTptGain(void)
 {
-    if (!gEeprom.TPT)
-        return;
+    // LOW=8, MED=20, NORM=28 (stock), HIGH=56
+    static const uint8_t kTptGain[] = { 8, 20, 28, 56 };
+    const uint8_t idx = (gEeprom.TPT_VOL < ARRAY_SIZE(kTptGain)) ? gEeprom.TPT_VOL : 2;
+    BK4819_WriteRegister(
+        BK4819_REG_70,
+        BK4819_REG_70_ENABLE_TONE1 | ((uint16_t)(kTptGain[idx] & 0x7f) << BK4819_REG_70_SHIFT_TONE1_TUNING_GAIN));
+}
 
-    if (gCurrentFunction == FUNCTION_MONITOR)
+static void AUDIO_PlayLocalTone(uint8_t kind)
+{
+    if (kind != 2 && gCurrentFunction == FUNCTION_MONITOR)
         return;
 
 #ifdef ENABLE_FMRADIO_EMBEDDED
-    if (gFmRadioMode)
+    if (kind != 2 && gFmRadioMode)
         BK1080_Mute(true);
 #endif
 
     AUDIO_AudioPathOff();
 
-    if (gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
+    if (kind != 2 && gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
         BK4819_RX_TurnOn();
 
     SYSTEM_DelayMs(20);
@@ -158,6 +165,7 @@ void AUDIO_PlayTalkPermitTone(void)
     uint16_t ToneConfig = BK4819_ReadRegister(BK4819_REG_71);
 
     BK4819_PrepareToPlayTone(true);
+    AUDIO_ApplyTptGain();
 
     SYSTEM_DelayMs(2);
 
@@ -165,7 +173,12 @@ void AUDIO_PlayTalkPermitTone(void)
 
     SYSTEM_DelayMs(60);
 
-    BK4819_PlayTalkPermitTone();
+    if (kind == 0)
+        BK4819_PlayTalkPermitTone(gEeprom.TPT);
+    else if (kind == 1)
+        BK4819_PlayBonkTone();
+    else
+        BK4819_PlayStartupTone();
 
     AUDIO_AudioPathOff();
 
@@ -177,7 +190,7 @@ void AUDIO_PlayTalkPermitTone(void)
 #ifdef ENABLE_FMRADIO_EMBEDDED
     const bool isFmRadio = gFmRadioMode;
 
-    if (isFmRadio)
+    if (kind != 2 && isFmRadio)
         SYSTEM_DelayMs(10);
 #endif
 
@@ -185,16 +198,35 @@ void AUDIO_PlayTalkPermitTone(void)
         AUDIO_AudioPathOn();
 
 #ifdef ENABLE_FMRADIO_EMBEDDED
-    if (isFmRadio)
+    if (kind != 2 && isFmRadio)
         BK1080_Mute(false);
 #endif
 
-    if (gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
+    if (kind != 2 && gCurrentFunction == FUNCTION_POWER_SAVE && gRxIdleMode)
         BK4819_Sleep();
 
 #ifdef ENABLE_VOX
-    gVoxResumeCountdown = 80;
+    if (kind != 2)
+        gVoxResumeCountdown = 80;
 #endif
+}
+
+void AUDIO_PlayTalkPermitTone(void)
+{
+    if (gEeprom.TPT == 0)
+        return;
+
+    AUDIO_PlayLocalTone(0);
+}
+
+void AUDIO_PlayBonkTone(void)
+{
+    AUDIO_PlayLocalTone(1);
+}
+
+void AUDIO_PlayStartupTone(void)
+{
+    AUDIO_PlayLocalTone(2);
 }
 
 #ifdef ENABLE_VOICE

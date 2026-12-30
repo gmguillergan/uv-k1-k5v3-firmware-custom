@@ -1030,8 +1030,26 @@ void BK4819_PlayToneRaw(const unsigned int tone_Hz, const unsigned int delay) {
     BK4819_EnterTxMute();
 }
 
-void BK4819_PlayTalkPermitTone(void) {
-    // MOTOTRBO (DMR) 4-tone Talk Permit Tone warble, 0 ms gaps
+void BK4819_PlayTalkPermitTone(uint8_t mode) {
+    if (mode == 2) {
+        // Motorola P25 / Astro 3-chirp: 910 Hz (30/30/50 ms) with 20 ms gaps
+        BK4819_PlayToneRaw(910, 30);
+        SYSTEM_DelayMs(20);
+        BK4819_PlayToneRaw(910, 30);
+        SYSTEM_DelayMs(20);
+        BK4819_PlayToneRaw(910, 50);
+        return;
+    }
+
+    if (mode == 3) {
+        // Nextel / iDEN-style quick double chirp
+        BK4819_PlayToneRaw(1800, 25);
+        SYSTEM_DelayMs(15);
+        BK4819_PlayToneRaw(1800, 25);
+        return;
+    }
+
+    // Mode 1 (default): MOTOTRBO (DMR) 4-tone Talk Permit Tone warble, 0 ms gaps
     static const struct {
         uint16_t freq_hz;
         uint16_t delay_ms;
@@ -1050,6 +1068,23 @@ void BK4819_PlayTalkPermitTone(void) {
         BK4819_WriteRegister(BK4819_REG_71, scale_freq(tpt_seq[i].freq_hz));
         SYSTEM_DelayMs(tpt_seq[i].delay_ms);
     }
+
+    BK4819_EnterTxMute();
+}
+
+void BK4819_PlayBonkTone(void) {
+    // Motorola call-denied / busy "bonk" low tone
+    BK4819_PlayToneRaw(310, 150);
+}
+
+void BK4819_PlayStartupTone(void) {
+    // Motorola-style crisp ascending power-on self-test chirp, 0 ms gap
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1200));
+    BK4819_ExitTxMute();
+    SYSTEM_DelayMs(45);
+
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1650));
+    SYSTEM_DelayMs(95);
 
     BK4819_EnterTxMute();
 }

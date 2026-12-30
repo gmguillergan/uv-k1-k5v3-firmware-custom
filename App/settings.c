@@ -332,7 +332,8 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
     gEeprom.REPEATER_TAIL_TONE_ELIMINATION = (Data[2] < 11) ? Data[2] : 0;
     gEeprom.TX_VFO                         = (Data[3] <  2) ? Data[3] : 0;
     gEeprom.BATTERY_TYPE                   = (Data[4] < BATTERY_TYPE_UNKNOWN) ? Data[4] : BATTERY_TYPE_1600_MAH;
-    gEeprom.TPT                            = (Data[5] <  2) ? Data[5] : false;
+    gEeprom.TPT                            = (Data[5] <  4) ? Data[5] : 0;
+    gEeprom.TPT_VOL                        = (Data[6] <  4) ? Data[6] : 2;
 
     // 0ED0..0ED7
     PY25Q16_ReadBuffer(0x00A0A8 + 0x40, Data, 8);
@@ -1103,6 +1104,7 @@ void SETTINGS_SaveSettings(void)
     State[3] = gEeprom.TX_VFO;
     State[4] = gEeprom.BATTERY_TYPE;
     State[5] = gEeprom.TPT;
+    State[6] = gEeprom.TPT_VOL;
 
     // 0x0ED0
     State = SecBuf + 0x40;

@@ -1313,7 +1313,10 @@ void RADIO_PrepareTX(void)
 #ifdef ENABLE_DTMF_CALLING
         gDTMF_ReplyState = DTMF_REPLY_NONE;
 #endif
-        AUDIO_PlayBeep(BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL);
+        if (gEeprom.TPT != 0)
+            AUDIO_PlayBonkTone();
+        else
+            AUDIO_PlayBeep(BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL);
         return;
     }
 

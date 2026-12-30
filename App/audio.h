@@ -52,6 +52,8 @@ extern BEEP_Type_t       gBeepToPlay;
 
 void AUDIO_PlayBeep(BEEP_Type_t Beep);
 void AUDIO_PlayTalkPermitTone(void);
+void AUDIO_PlayBonkTone(void);
+void AUDIO_PlayStartupTone(void);
 
 #define AUDIO_AudioPathOn() GPIO_EnableAudioPath()
 

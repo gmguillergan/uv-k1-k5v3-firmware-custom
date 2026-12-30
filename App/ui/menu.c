@@ -212,6 +212,22 @@ const char gSubMenu_ROGER[][6] FW_ASSET =
     "MDC"
 };
 
+const char gSubMenu_TPT[][6] FW_ASSET =
+{
+    "OFF",
+    "TRBO",
+    "P25",
+    "CHIRP"
+};
+
+const char gSubMenu_TPT_VOL[][5] FW_ASSET =
+{
+    "LOW",
+    "MED",
+    "NORM",
+    "HIGH"
+};
+
 const char gSubMenu_RESET[][4] FW_ASSET =
 {
     "VFO",
@@ -531,7 +547,7 @@ static const uint8_t CatAudio[]   = {
 #endif
 };
 static const uint8_t CatRadio[]   = {
-    MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_TPT, MENU_VOX, MENU_TDR,
+    MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_TPT, MENU_TPT_VOL, MENU_VOX, MENU_TDR,
     MENU_MY_CALL,
     MENU_APRS, MENU_APRS_ACK, MENU_APRS_BCN,
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
@@ -1218,7 +1234,6 @@ void UI_DisplayMenu(void)
 
         case MENU_BCL:
         case MENU_BEEP:
-        case MENU_TPT:
         case MENU_STE:
         case MENU_D_ST:
 #ifdef ENABLE_DTMF_CALLING
@@ -1467,6 +1482,14 @@ void UI_DisplayMenu(void)
 
         case MENU_ROGER:
             MENU_SET_CHOICES(gSubMenu_ROGER);
+            goto copy_menu_choice;
+
+        case MENU_TPT:
+            MENU_SET_CHOICES(gSubMenu_TPT);
+            goto copy_menu_choice;
+
+        case MENU_TPT_VOL:
+            MENU_SET_CHOICES(gSubMenu_TPT_VOL);
             goto copy_menu_choice;
 
         case MENU_VOL: {
