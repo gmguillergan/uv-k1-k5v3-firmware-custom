@@ -1037,6 +1037,8 @@ static void MAIN_Key_UP_DOWN(bool bKeyPressed, bool bKeyHeld, int8_t Direction)
                 return;
             if (Channel == Next && gEeprom.ScreenChannel[gEeprom.TX_VFO] == Next)
                 return;
+            if (((Direction > 0 && Next < Channel) || (Direction < 0 && Next > Channel)) && gEeprom.TPT != 0)
+                AUDIO_PlayWrapChirp();
             gEeprom.MrChannel[gEeprom.TX_VFO] = Next;
             gEeprom.ScreenChannel[gEeprom.TX_VFO] = Next;
 

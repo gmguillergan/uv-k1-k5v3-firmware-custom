@@ -114,6 +114,8 @@ void     BK4819_PlayBonkTone(void);
 void     BK4819_PlayStartupTone(uint8_t mode);
 void     BK4819_PlayTotAlertTone(void);
 void     BK4819_PlayLowBattTone(void);
+void     BK4819_PlayRxBeepTone(void);
+void     BK4819_PlayWrapChirpTone(void);
 void     BK4819_PlaySingleTone(const unsigned int tone_Hz, const unsigned int delay, const unsigned int level, const bool play_speaker);
 void     BK4819_EnterTxMute(void);
 void     BK4819_ExitTxMute(void);

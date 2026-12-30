@@ -561,7 +561,7 @@ static const uint8_t CatAudio[]   = {
 #endif
 };
 static const uint8_t CatRadio[]   = {
-    MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_TPT, MENU_TPT_VOL, MENU_BOOT_SND, MENU_VOX, MENU_TDR,
+    MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_TPT, MENU_TPT_VOL, MENU_BOOT_SND, MENU_RX_BEEP, MENU_VOX, MENU_TDR,
     MENU_MY_CALL,
     MENU_APRS, MENU_APRS_ACK, MENU_APRS_BCN,
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
@@ -1248,6 +1248,7 @@ void UI_DisplayMenu(void)
 
         case MENU_BCL:
         case MENU_BEEP:
+        case MENU_RX_BEEP:
         case MENU_STE:
         case MENU_D_ST:
 #ifdef ENABLE_DTMF_CALLING

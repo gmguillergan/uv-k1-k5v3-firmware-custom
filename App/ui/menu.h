@@ -97,6 +97,7 @@ enum
     MENU_TPT,
     MENU_TPT_VOL,
     MENU_BOOT_SND,
+    MENU_RX_BEEP,
     MENU_VOL,
     MENU_BAT_TXT,
     MENU_AM,

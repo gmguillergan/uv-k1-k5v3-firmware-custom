@@ -1132,6 +1132,21 @@ void BK4819_PlayLowBattTone(void) {
     BK4819_EnterTxMute();
 }
 
+void BK4819_PlayRxBeepTone(void) {
+    // Subtle Motorola-style channel-active local pip
+    BK4819_PlayToneRaw(1320, 22);
+}
+
+void BK4819_PlayWrapChirpTone(void) {
+    // Crisp channel wrap-around double pip, 0 ms gap
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1570));
+    BK4819_ExitTxMute();
+    SYSTEM_DelayMs(18);
+    BK4819_WriteRegister(BK4819_REG_71, scale_freq(1320));
+    SYSTEM_DelayMs(22);
+    BK4819_EnterTxMute();
+}
+
 // level 0 ~ 127
 void BK4819_PlaySingleTone(const unsigned int tone_Hz, const unsigned int delay, const unsigned int level, const bool play_speaker)
 {

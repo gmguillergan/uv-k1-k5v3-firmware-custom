@@ -228,6 +228,9 @@ void FUNCTION_Select(FUNCTION_Type_t Function)
 
     gCurrentFunction = Function;
 
+    if (Function == FUNCTION_RECEIVE && PreviousFunction != FUNCTION_RECEIVE)
+        AUDIO_PlayRxBeep();
+
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
     if (nextIsActive && !nextIsTx && (!previousWasActive || previousWasTx))
         RXTX_LOG_BeginRx(gRxVfo, Function);

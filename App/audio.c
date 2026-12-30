@@ -181,8 +181,12 @@ static void AUDIO_PlayLocalTone(uint8_t kind)
         BK4819_PlayStartupTone(gEeprom.BOOT_SND);
     else if (kind == 3)
         BK4819_PlayTotAlertTone();
-    else
+    else if (kind == 4)
         BK4819_PlayLowBattTone();
+    else if (kind == 5)
+        BK4819_PlayRxBeepTone();
+    else
+        BK4819_PlayWrapChirpTone();
 
     AUDIO_AudioPathOff();
 
@@ -241,6 +245,19 @@ void AUDIO_PlayTotAlertTone(void)
 void AUDIO_PlayLowBattTone(void)
 {
     AUDIO_PlayLocalTone(4);
+}
+
+void AUDIO_PlayRxBeep(void)
+{
+    if (!gEeprom.RX_BEEP)
+        return;
+
+    AUDIO_PlayLocalTone(5);
+}
+
+void AUDIO_PlayWrapChirp(void)
+{
+    AUDIO_PlayLocalTone(6);
 }
 
 #ifdef ENABLE_VOICE

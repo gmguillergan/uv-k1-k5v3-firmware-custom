@@ -56,6 +56,8 @@ void AUDIO_PlayBonkTone(void);
 void AUDIO_PlayStartupTone(void);
 void AUDIO_PlayTotAlertTone(void);
 void AUDIO_PlayLowBattTone(void);
+void AUDIO_PlayRxBeep(void);
+void AUDIO_PlayWrapChirp(void);
 
 #define AUDIO_AudioPathOn() GPIO_EnableAudioPath()
 
