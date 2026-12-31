@@ -30,6 +30,7 @@
 #include "app/aprs.h"
 #include "app/chFrScanner.h"
 #include "app/dtmf.h"
+#include "app/mdc1200.h"
 #ifdef ENABLE_FLASHLIGHT
     #include "app/flashlight.h"
 #endif
@@ -1325,6 +1326,15 @@ static void CheckRadioInterrupts(void)
                     BEAM_StorePacket();
 #endif
             }
+            else if (interrupts.fskRxFinied && gMDC1200_RxArmed)
+            {
+                MDC1200_ProcessFskRx();
+            }
+        }
+#else
+        if (interrupts.fskRxFinied && gMDC1200_RxArmed)
+        {
+            MDC1200_ProcessFskRx();
         }
 #endif
     }

@@ -23,7 +23,9 @@
 
 #include "audio.h"
 
+#include "app/mdc1200.h"
 #include "driver/bk4819.h"
+#include "functions.h"
 #include "driver/gpio.h"
 #include "driver/system.h"
 #include "driver/systick.h"
@@ -32,7 +34,6 @@
 #define PIN_SCL GPIO_MAKE_PIN(GPIOB, LL_GPIO_PIN_8)
 #define PIN_SDA GPIO_MAKE_PIN(GPIOB, LL_GPIO_PIN_9)
 
-static const uint16_t FSK_RogerTable[7] = {0xF1A2, 0x7446, 0x61A4, 0x6544, 0x4E8A, 0xE044, 0xEA84};
 
 //static const uint8_t DTMF_TONE1_GAIN = 65;
 //static const uint8_t DTMF_TONE2_GAIN = 93;
@@ -1919,9 +1920,9 @@ void BK4819_PlayRogerMDC(void)
         { BK4819_REG_5D, 0x0D00 },  // Set FSK data length to 13 bytes
         { BK4819_REG_59, 0x8068 },  // 4 byte sync length, 6 byte preamble, clear TX FIFO
         { BK4819_REG_59, 0x0068 },  // Same, but clear TX FIFO is now unset (clearing done)
-        { BK4819_REG_5A, 0x5555 },  // First two sync bytes
-        { BK4819_REG_5B, 0x5555 },  // End of sync bytes. Total 4 bytes: 555555aa
-        { BK4819_REG_5C, 0xAA30 },  // Disable CRC
+        { BK4819_REG_5A, 0x0709 },  // MDC1200 sync bytes 0-1
+        { BK4819_REG_5B, 0x2A44 },  // MDC1200 sync bytes 2-3
+        { BK4819_REG_5C, 0xAA30 },  // Disable HW CRC (CRC-16 in MDC1200 payload)
     };
 
     BK4819_SetAF(BK4819_AF_MUTE);
@@ -1930,9 +1931,12 @@ void BK4819_PlayRogerMDC(void)
         BK4819_WriteRegister(RogerMDC_Configuration[i].reg, RogerMDC_Configuration[i].value);
     }
 
-    // Send the data from the roger table
-    for (unsigned int i = 0; i < ARRAY_SIZE(FSK_RogerTable); i++) {
-        BK4819_WriteRegister(BK4819_REG_5F, FSK_RogerTable[i]);
+    // Encode real CRC-valid MDC1200 PTT ID packet using existing ANI_DTMF_ID
+    uint16_t mdcWords[MDC1200_WORDS_RX];
+    const uint8_t mdcArg = (gCurrentFunction == FUNCTION_TRANSMIT) ? 0x80u : 0x00u; // BOT=0x80, EOT=0x00
+    MDC1200_EncodeFrame(0x01u, mdcArg, MDC1200_GetTxId(), mdcWords);
+    for (unsigned int i = 0; i < MDC1200_WORDS_RX; i++) {
+        BK4819_WriteRegister(BK4819_REG_5F, mdcWords[i]);
     }
 
     SYSTEM_DelayMs(20);

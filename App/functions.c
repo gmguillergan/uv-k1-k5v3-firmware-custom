@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "app/dtmf.h"
+#include "app/mdc1200.h"
 #if defined(ENABLE_FMRADIO_EMBEDDED)
     #include "app/fm.h"
 #endif
@@ -269,19 +270,24 @@ void FUNCTION_Select(FUNCTION_Type_t Function)
     */
 
     if (Function == FUNCTION_FOREGROUND) {
+        MDC1200_DisarmRX();
         FUNCTION_Foreground(PreviousFunction);
         return;
     }
 
     if (Function == FUNCTION_POWER_SAVE) {
+        MDC1200_DisarmRX();
         FUNCTION_PowerSave();
         return;
     }
 
     if (Function == FUNCTION_TRANSMIT) {
+        MDC1200_DisarmRX();
         FUNCTION_Transmit();
     } else if (Function == FUNCTION_MONITOR) {
         gMonitor = true;
+    } else if (Function == FUNCTION_RECEIVE) {
+        MDC1200_ArmRX();
     }
 
     gBatterySaveCountdown_10ms = battery_save_count_10ms;
