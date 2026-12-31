@@ -210,6 +210,7 @@ bool MDC1200_ProcessFskRx(void)
 
 uint16_t MDC1200_GetTxId(void)
 {
+#ifdef ENABLE_DTMF_CALLING
     uint16_t id = 0;
     uint8_t digits = 0;
 
@@ -230,6 +231,9 @@ uint16_t MDC1200_GetTxId(void)
     }
 
     return (digits > 0 && id != 0) ? id : 0x1001u;
+#else
+    return 0x1001u; // Default HELIUM unit ID when ENABLE_DTMF_CALLING is off
+#endif
 }
 
 void MDC1200_EncodeFrame(uint8_t op, uint8_t arg, uint16_t id, uint16_t outWords[MDC1200_WORDS_RX])
