@@ -109,24 +109,31 @@ bool MDC1200_DecodeFrame(const uint8_t raw[14], uint8_t *outOp, uint8_t *outArg,
     return false;
 }
 
+static void MDC1200_FormatHex4(uint16_t id, char out[5])
+{
+    static const char hex[] = "0123456789ABCDEF";
+    out[0] = hex[(id >> 12) & 0x0Fu];
+    out[1] = hex[(id >> 8) & 0x0Fu];
+    out[2] = hex[(id >> 4) & 0x0Fu];
+    out[3] = hex[id & 0x0Fu];
+    out[4] = 0;
+}
+
 static void MDC1200_ShowBanner(uint8_t op, uint16_t id)
 {
     const char *alias = MDC1200_GetAlias(id);
     const bool isEmg  = (op == 0x00 || op == 0x80);
+    char hexId[5];
+
+    if (alias == NULL) {
+        MDC1200_FormatHex4(id, hexId);
+    }
 
     if (isEmg) {
-        if (alias != NULL) {
-            sprintf(gHeliumAlertText, "EMG: %s", alias);
-        } else {
-            sprintf(gHeliumAlertText, "EMG: %04X", id);
-        }
+        sprintf(gHeliumAlertText, "EMG: %s", (alias != NULL) ? alias : hexId);
         gHeliumAlertTimeout_500ms = 120; // 60s screen prompt only (no TX / siren)
     } else {
-        if (alias != NULL) {
-            sprintf(gHeliumAlertText, "MDC: %s", alias);
-        } else {
-            sprintf(gHeliumAlertText, "MDC: %04X", id);
-        }
+        sprintf(gHeliumAlertText, "MDC: %s", (alias != NULL) ? alias : hexId);
         gHeliumAlertTimeout_500ms = 10; // 5s caller ID banner
     }
 
