@@ -2592,5 +2592,15 @@ void UI_DisplayMain(void)
     //#endif
 #endif
 
+    if (gHeliumAlertTimeout_500ms > 0 && gHeliumAlertText[0] != 0)
+    {
+        memset(gFrameBuffer[3], 0x00, LCD_WIDTH);
+        UI_PrintStringSmallBold(gHeliumAlertText, 0, LCD_WIDTH - 1, 3);
+        for (uint8_t x = 0; x < LCD_WIDTH; x++)
+        {
+            gFrameBuffer[3][x] ^= 0xFF;
+        }
+    }
+
     ST7565_BlitFullScreen();
 }

@@ -23,6 +23,7 @@
 #endif
 #include "app/scanner.h"
 #include "audio.h"
+#include "driver/backlight.h"
 #include "driver/bk4819.h"
 #include "driver/eeprom.h"
 #include "driver/gpio.h"
@@ -499,4 +500,107 @@ void DTMF_Reply(void)
     gEnableSpeaker = false;
 
     BK4819_ExitDTMF_TX(false);
+}
+
+// -----------------------------------------------------------------------------
+// HELIUM Interconnect DTMF commands (works with stock UV-5R/UV-82 and UV-32)
+//   *1[1-9] -> PING prompt + local confirmation beep
+//   #0[1-9] -> ALL CLEAR prompt + clears any active EMG prompt + local beep
+//   *9[1-9] -> EMERGENCY screen prompt only (no over-the-air TX / siren)
+// -----------------------------------------------------------------------------
+char    gHeliumAlertText[18]      = {0};
+uint8_t gHeliumAlertTimeout_500ms = 0;
+
+static char    sHeliumCmdBuf[4]      = {0};
+static uint8_t sHeliumCmdLen         = 0;
+static uint8_t sHeliumCmdWait_500ms  = 0;
+
+static const char *HELIUM_GetUnitName(char id)
+{
+    switch (id) {
+        case '1': return "HELIUM";
+        case '2': return "UV-32";
+        case '3': return "UV-82";
+        case '4': return "UV-5R";
+        case '5': return "UV-K1";
+        case '6': return "UNIT 6";
+        case '7': return "UNIT 7";
+        case '8': return "UNIT 8";
+        case '9': return "UNIT 9";
+        default:  return "UNIT";
+    }
+}
+
+static void HELIUM_TriggerCmd(char prefix, char cmd, char id)
+{
+    const char *unit = HELIUM_GetUnitName(id);
+
+    if (prefix == '*' && cmd == '1') {
+        sprintf(gHeliumAlertText, "PING: %s", unit);
+        gHeliumAlertTimeout_500ms = 10; // 5 seconds
+        BACKLIGHT_TurnOn();
+        gBeepToPlay = BEEP_1KHZ_60MS_OPTIONAL;
+        gUpdateDisplay = true;
+    } else if (prefix == '#' && cmd == '0') {
+        sprintf(gHeliumAlertText, "CLR: %s", unit);
+        gHeliumAlertTimeout_500ms = 8; // 4 seconds
+        BACKLIGHT_TurnOn();
+        gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+        gUpdateDisplay = true;
+    } else if (prefix == '*' && cmd == '9') {
+        sprintf(gHeliumAlertText, "EMG: %s", unit);
+        gHeliumAlertTimeout_500ms = 120; // 60s screen prompt only (no TX/siren)
+        BACKLIGHT_TurnOn();
+        gUpdateDisplay = true;
+    }
+}
+
+void HELIUM_DTMF_ProcessChar(char c)
+{
+    if (c == '*' || c == '#') {
+        sHeliumCmdBuf[0]     = c;
+        sHeliumCmdLen        = 1;
+        sHeliumCmdWait_500ms = 4; // ~2s for command digit
+        return;
+    }
+
+    if (sHeliumCmdLen == 1) {
+        if ((sHeliumCmdBuf[0] == '*' && (c == '1' || c == '9')) ||
+            (sHeliumCmdBuf[0] == '#' && c == '0')) {
+            sHeliumCmdBuf[1]     = c;
+            sHeliumCmdLen        = 2;
+            sHeliumCmdWait_500ms = 3; // ~1.5s to receive optional unit ID (1-9)
+        } else {
+            sHeliumCmdLen        = 0;
+            sHeliumCmdWait_500ms = 0;
+        }
+        return;
+    }
+
+    if (sHeliumCmdLen == 2) {
+        if (c >= '1' && c <= '9') {
+            HELIUM_TriggerCmd(sHeliumCmdBuf[0], sHeliumCmdBuf[1], c);
+        }
+        sHeliumCmdLen        = 0;
+        sHeliumCmdWait_500ms = 0;
+    }
+}
+
+void HELIUM_DTMF_Tick500ms(void)
+{
+    if (sHeliumCmdWait_500ms > 0) {
+        if (--sHeliumCmdWait_500ms == 0) {
+            if (sHeliumCmdLen == 2) {
+                HELIUM_TriggerCmd(sHeliumCmdBuf[0], sHeliumCmdBuf[1], 0);
+            }
+            sHeliumCmdLen = 0;
+        }
+    }
+
+    if (gHeliumAlertTimeout_500ms > 0) {
+        if (--gHeliumAlertTimeout_500ms == 0) {
+            gHeliumAlertText[0] = 0;
+            gUpdateDisplay      = true;
+        }
+    }
 }

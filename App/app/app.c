@@ -1189,6 +1189,8 @@ static void CheckRadioInterrupts(void)
             const char c = DTMF_GetCharacter(BK4819_GetDTMF_5TONE_Code()); // save the RX'ed DTMF character
             if (c != 0xff) {
                 if (gCurrentFunction != FUNCTION_TRANSMIT) {
+                    HELIUM_DTMF_ProcessChar(c);
+
                     if (gSetting_live_DTMF_decoder) {
                         size_t len = strlen(gDTMF_RX_live);
                         if (len >= sizeof(gDTMF_RX_live) - 1) { // make room
@@ -2125,6 +2127,8 @@ void APP_TimeSlice500ms(void)
             gHasVfoBackup = false;
         }
     }
+
+    HELIUM_DTMF_Tick500ms();
 
     if (gDTMF_RX_live_timeout > 0)
     {

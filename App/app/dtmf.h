@@ -88,6 +88,12 @@ void DTMF_Append(const char code);
 void DTMF_Reply(void);
 void DTMF_SendEndOfTransmission(void);
 
+extern char    gHeliumAlertText[18];
+extern uint8_t gHeliumAlertTimeout_500ms;
+
+void HELIUM_DTMF_ProcessChar(char c);
+void HELIUM_DTMF_Tick500ms(void);
+
 #ifdef ENABLE_DTMF_CALLING
 
 extern char              gDTMF_RX[17];
